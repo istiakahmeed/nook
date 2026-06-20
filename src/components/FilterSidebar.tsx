@@ -1,10 +1,8 @@
 "use client"
 
 import { motion } from "framer-motion"
-import { Product } from "@/lib/types"
 
 interface FilterSidebarProps {
-  products: Product[]
   selectedRoom: string | null
   setSelectedRoom: (room: string | null) => void
   selectedMaterial: string | null
@@ -17,6 +15,38 @@ interface FilterSidebarProps {
   materials: string[]
   colors: string[]
   maxPrice: number
+}
+
+function FilterGroup({ label, children }: { label: string; children: React.ReactNode }) {
+  return (
+    <div>
+      <h4 className="text-[11px] tracking-[0.2em] uppercase text-charcoal/50 mb-3.5">{label}</h4>
+      {children}
+    </div>
+  )
+}
+
+function FilterChip({
+  selected,
+  onClick,
+  children,
+}: {
+  selected: boolean
+  onClick: () => void
+  children: React.ReactNode
+}) {
+  return (
+    <button
+      onClick={onClick}
+      className={`px-3.5 py-1.5 text-[11px] tracking-wider uppercase border transition-all duration-200 rounded-sm ${
+        selected
+          ? "bg-charcoal text-warm-white border-charcoal shadow-sm"
+          : "border-border-light text-charcoal/55 hover:border-charcoal/30 hover:text-charcoal/80 bg-transparent"
+      }`}
+    >
+      {children}
+    </button>
+  )
 }
 
 export default function FilterSidebar({
@@ -40,83 +70,81 @@ export default function FilterSidebar({
     setPriceRange([0, maxPrice])
   }
 
-  const hasFilters = selectedRoom || selectedMaterial || selectedColor
+  const hasFilters = selectedRoom || selectedMaterial || selectedColor || priceRange[1] < maxPrice
 
   return (
     <motion.aside
-      initial={{ opacity: 0, x: -20 }}
+      initial={{ opacity: 0, x: -16 }}
       animate={{ opacity: 1, x: 0 }}
+      transition={{ duration: 0.4, ease: [0.25, 0.1, 0.25, 1] }}
       className="w-full lg:w-64 flex-shrink-0"
     >
-      <div className="sticky top-28 space-y-8">
+      <div className="sticky top-28 space-y-9">
+        {/* Header */}
         <div className="flex items-center justify-between">
-          <h3 className="text-xs tracking-widest uppercase text-charcoal/50">Filters</h3>
+          <h3 className="text-[11px] tracking-[0.2em] uppercase text-charcoal/50">
+            Filters
+            {hasFilters && (
+              <span className="ml-2 text-charcoal/25">· active</span>
+            )}
+          </h3>
           {hasFilters && (
-            <button onClick={clearFilters} className="text-[10px] tracking-widest uppercase text-charcoal/40 hover:text-charcoal transition-colors">
+            <button
+              onClick={clearFilters}
+              className="text-[10px] tracking-[0.15em] uppercase text-charcoal/35 hover:text-charcoal transition-colors link-underline"
+            >
               Clear All
             </button>
           )}
         </div>
 
-        <div>
-          <h4 className="text-sm font-heading mb-4">Room Type</h4>
+        {/* Room Type */}
+        <FilterGroup label="Room Type">
           <div className="flex flex-wrap gap-2">
             {roomTypes.map((room) => (
-              <button
+              <FilterChip
                 key={room}
+                selected={selectedRoom === room}
                 onClick={() => setSelectedRoom(selectedRoom === room ? null : room)}
-                className={`px-3 py-1.5 text-xs tracking-wider uppercase border transition-colors ${
-                  selectedRoom === room
-                    ? "bg-charcoal text-warm-white border-charcoal"
-                    : "border-border-light text-charcoal/60 hover:border-charcoal/30"
-                }`}
               >
                 {room}
-              </button>
+              </FilterChip>
             ))}
           </div>
-        </div>
+        </FilterGroup>
 
-        <div>
-          <h4 className="text-sm font-heading mb-4">Material</h4>
+        {/* Material */}
+        <FilterGroup label="Material">
           <div className="flex flex-wrap gap-2">
             {materials.map((material) => (
-              <button
+              <FilterChip
                 key={material}
+                selected={selectedMaterial === material}
                 onClick={() => setSelectedMaterial(selectedMaterial === material ? null : material)}
-                className={`px-3 py-1.5 text-xs tracking-wider uppercase border transition-colors ${
-                  selectedMaterial === material
-                    ? "bg-charcoal text-warm-white border-charcoal"
-                    : "border-border-light text-charcoal/60 hover:border-charcoal/30"
-                }`}
               >
                 {material}
-              </button>
+              </FilterChip>
             ))}
           </div>
-        </div>
+        </FilterGroup>
 
-        <div>
-          <h4 className="text-sm font-heading mb-4">Color</h4>
+        {/* Color */}
+        <FilterGroup label="Color">
           <div className="flex flex-wrap gap-2">
             {colors.map((color) => (
-              <button
+              <FilterChip
                 key={color}
+                selected={selectedColor === color}
                 onClick={() => setSelectedColor(selectedColor === color ? null : color)}
-                className={`px-3 py-1.5 text-xs tracking-wider uppercase border transition-colors ${
-                  selectedColor === color
-                    ? "bg-charcoal text-warm-white border-charcoal"
-                    : "border-border-light text-charcoal/60 hover:border-charcoal/30"
-                }`}
               >
                 {color}
-              </button>
+              </FilterChip>
             ))}
           </div>
-        </div>
+        </FilterGroup>
 
-        <div>
-          <h4 className="text-sm font-heading mb-4">Price Range</h4>
+        {/* Price Range */}
+        <FilterGroup label={`Price Range · $0 – $${priceRange[1].toLocaleString()}`}>
           <div className="space-y-3">
             <input
               type="range"
@@ -125,14 +153,14 @@ export default function FilterSidebar({
               step={50}
               value={priceRange[1]}
               onChange={(e) => setPriceRange([priceRange[0], parseInt(e.target.value)])}
-              className="w-full accent-charcoal"
+              className="w-full accent-charcoal cursor-pointer"
             />
-            <div className="flex justify-between text-xs text-charcoal/50">
-              <span>${priceRange[0].toLocaleString()}</span>
-              <span>${priceRange[1].toLocaleString()}</span>
+            <div className="flex justify-between text-[11px] text-charcoal/40">
+              <span>$0</span>
+              <span>${maxPrice.toLocaleString()}</span>
             </div>
           </div>
-        </div>
+        </FilterGroup>
       </div>
     </motion.aside>
   )
