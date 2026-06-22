@@ -18,7 +18,7 @@ export default function RoomPage({ params }: { params: Promise<{ room: string }>
   const roomProducts = getProductsByRoom(roomName)
 
   return (
-    <div>
+    <div className="pt-20">
       {/* Hero */}
       <section className="relative h-[65vh] md:h-[70vh] flex items-end pb-16 px-6 overflow-hidden">
         <motion.div

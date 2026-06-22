@@ -1,7 +1,7 @@
 "use client"
 
 import { useState, useMemo } from "react"
-import { motion } from "framer-motion"
+import { motion, AnimatePresence } from "framer-motion"
 import ProductCard from "@/components/ProductCard"
 import FilterSidebar from "@/components/FilterSidebar"
 import { products, roomTypes, materials, colors } from "@/lib/data"
@@ -52,7 +52,7 @@ export default function ShopPage() {
   }, [selectedRoom, selectedMaterial, selectedColor, priceRange, sortBy])
 
   return (
-    <div className="max-w-7xl mx-auto px-6 py-12 md:py-16">
+    <div className="max-w-7xl mx-auto px-6 pt-20 pb-12 md:pb-16">
       {/* Page header */}
       <motion.div
         initial={{ opacity: 0, y: 16 }}
@@ -103,14 +103,15 @@ export default function ShopPage() {
         </div>
 
         {/* Mobile filters panel */}
-        {mobileFiltersOpen && (
-          <motion.div
-            initial={{ opacity: 0, height: 0 }}
-            animate={{ opacity: 1, height: "auto" }}
-            exit={{ opacity: 0, height: 0 }}
-            transition={{ duration: 0.3, ease: [0.25, 0.1, 0.25, 1] }}
-            className="lg:hidden overflow-hidden border border-border-light rounded-sm p-6 -mt-2 mb-4"
-          >
+        <AnimatePresence>
+          {mobileFiltersOpen && (
+            <motion.div
+              initial={{ opacity: 0, height: 0 }}
+              animate={{ opacity: 1, height: "auto" }}
+              exit={{ opacity: 0, height: 0 }}
+              transition={{ duration: 0.3, ease: [0.25, 0.1, 0.25, 1] }}
+              className="lg:hidden overflow-hidden border border-border-light rounded-sm p-6 -mt-2 mb-4"
+            >
             <FilterSidebar
               selectedRoom={selectedRoom}
               setSelectedRoom={(v) => { setSelectedRoom(v); setMobileFiltersOpen(false) }}
@@ -125,8 +126,9 @@ export default function ShopPage() {
               colors={colors}
               maxPrice={maxPrice}
             />
-          </motion.div>
-        )}
+            </motion.div>
+          )}
+        </AnimatePresence>
 
         {/* Product grid */}
         <div className="flex-1 min-w-0">

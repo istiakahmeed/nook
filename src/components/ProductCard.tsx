@@ -1,5 +1,6 @@
 "use client"
 
+import { useState } from "react"
 import { motion } from "framer-motion"
 import Link from "next/link"
 import { Product } from "@/lib/types"
@@ -7,6 +8,8 @@ import { useWishlist } from "@/lib/wishlist-context"
 import { useCart } from "@/lib/cart-context"
 
 export default function ProductCard({ product, index = 0 }: { product: Product; index?: number }) {
+  const [imageLoaded, setImageLoaded] = useState(false)
+  const [imageError, setImageError] = useState(false)
   const { isWishlisted, addItem: addWishlist, removeItem: removeWishlist } = useWishlist()
   const { addItem } = useCart()
   const wishlisted = isWishlisted(product.id)
@@ -20,12 +23,40 @@ export default function ProductCard({ product, index = 0 }: { product: Product; 
       className="group"
     >
       <div className="relative aspect-[4/5] rounded-sm overflow-hidden mb-4 bg-border-light shadow-soft hover:shadow-card transition-shadow duration-500">
-        <img
-          src={product.images[0]}
-          alt={product.name}
-          className="absolute inset-0 w-full h-full object-cover transition-all duration-700 ease-out group-hover:scale-105"
-          loading="lazy"
-        />
+        {/* Skeleton loader */}
+        {!imageLoaded && !imageError && (
+          <div className="absolute inset-0 bg-border-light">
+            <div className="absolute inset-0 animate-shimmer" />
+          </div>
+        )}
+
+        {/* Image */}
+        {!imageError && (
+          <img
+            src={product.images?.[0] || ""}
+            alt={product.name}
+            className={`absolute inset-0 w-full h-full object-cover transition-all duration-700 ease-out group-hover:scale-105 ${
+              imageLoaded ? "opacity-100" : "opacity-0"
+            }`}
+            onLoad={() => setImageLoaded(true)}
+            onError={() => { setImageLoaded(true); setImageError(true); }}
+          />
+        )}
+
+        {/* Fallback if image fails */}
+        {imageError && (
+          <div className="absolute inset-0 flex items-center justify-center bg-border-light">
+            <div className="text-center">
+              <svg className="mx-auto mb-2 text-charcoal/20" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1">
+                <rect x="3" y="3" width="18" height="18" rx="2" />
+                <circle cx="8.5" cy="8.5" r="1.5" />
+                <path d="m21 15-5-5L5 21" />
+              </svg>
+              <span className="text-[10px] text-charcoal/25 tracking-wider uppercase">{product.name}</span>
+            </div>
+          </div>
+        )}
+
         <div className="absolute inset-0 bg-gradient-to-t from-black/15 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-500" />
 
         {/* Top badges row */}
@@ -45,7 +76,7 @@ export default function ProductCard({ product, index = 0 }: { product: Product; 
           <button
             onClick={(e) => {
               e.preventDefault()
-              wishlisted ? removeWishlist(product.id) : addWishlist(product)
+              if (wishlisted) { removeWishlist(product.id) } else { addWishlist(product) }
             }}
             className="w-9 h-9 rounded-full bg-warm-white/90 backdrop-blur-sm flex items-center justify-center hover:bg-warm-white transition-all duration-200 shadow-sm hover:shadow-md"
             aria-label={wishlisted ? "Remove from wishlist" : "Add to wishlist"}

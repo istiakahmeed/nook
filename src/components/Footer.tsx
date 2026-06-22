@@ -4,7 +4,7 @@ import Link from "next/link"
 
 export default function Footer() {
   return (
-    <footer className="border-t border-border-light bg-warm-white mt-24">
+    <footer className="border-t border-border-light bg-warm-white">
       {/* Newsletter section */}
       <div className="border-b border-border-subtle">
         <div className="max-w-7xl mx-auto px-6 py-14 md:py-16">
@@ -78,9 +78,9 @@ export default function Footer() {
           <div>
             <h4 className="text-[10px] tracking-[0.25em] uppercase text-charcoal/40 mb-5">Support</h4>
             <div className="flex flex-col gap-3">
-              <span className="text-sm text-charcoal/55 hover:text-charcoal transition-colors duration-200 cursor-default">Shipping & Returns</span>
-              <span className="text-sm text-charcoal/55 hover:text-charcoal transition-colors duration-200 cursor-default">Contact</span>
-              <span className="text-sm text-charcoal/55 hover:text-charcoal transition-colors duration-200 cursor-default">FAQ</span>
+              <Link href="/shop" className="text-sm text-charcoal/55 hover:text-charcoal transition-colors duration-200">Shipping & Returns</Link>
+              <a href="mailto:hello@nook.com" className="text-sm text-charcoal/55 hover:text-charcoal transition-colors duration-200">Contact</a>
+              <Link href="/shop" className="text-sm text-charcoal/55 hover:text-charcoal transition-colors duration-200">FAQ</Link>
             </div>
           </div>
         </div>

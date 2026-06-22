@@ -1,7 +1,7 @@
 "use client"
 
 import Link from "next/link"
-import { motion } from "framer-motion"
+import { motion, AnimatePresence } from "framer-motion"
 import { useCart } from "@/lib/cart-context"
 
 const FREE_SHIPPING_THRESHOLD = 500
@@ -12,7 +12,7 @@ export default function CartPage() {
   const progress = Math.min((totalPrice / FREE_SHIPPING_THRESHOLD) * 100, 100)
 
   return (
-    <div className="max-w-7xl mx-auto px-6 py-12 md:py-16">
+    <div className="max-w-7xl mx-auto px-6 pt-20 pb-12 md:pb-16">
       <motion.div
         initial={{ opacity: 0, y: 16 }}
         animate={{ opacity: 1, y: 0 }}
@@ -67,15 +67,16 @@ export default function CartPage() {
               </div>
             </div>
 
-            {state.items.map((item) => (
-              <motion.div
-                key={item.product.id}
-                layout
-                initial={{ opacity: 0 }}
-                animate={{ opacity: 1 }}
-                exit={{ opacity: 0 }}
-                className="flex gap-5 pb-6 border-b border-border-subtle group"
-              >
+            <AnimatePresence>
+              {state.items.map((item) => (
+                <motion.div
+                  key={item.product.id}
+                  layout
+                  initial={{ opacity: 0 }}
+                  animate={{ opacity: 1 }}
+                  exit={{ opacity: 0, height: 0, marginBottom: 0, paddingBottom: 0 }}
+                  className="flex gap-5 pb-6 border-b border-border-subtle group overflow-hidden"
+                >
                 <div className="w-24 h-28 rounded-sm flex-shrink-0 overflow-hidden relative bg-border-light shadow-soft">
                   <img
                     src={item.product.images[0]}
@@ -126,6 +127,7 @@ export default function CartPage() {
                 </p>
               </motion.div>
             ))}
+            </AnimatePresence>
           </div>
 
           <div className="lg:col-span-1">

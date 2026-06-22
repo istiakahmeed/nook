@@ -10,7 +10,7 @@ export default function CheckoutPage() {
   const { totalPrice } = useCart()
 
   return (
-    <div className="max-w-5xl mx-auto px-6 py-12 md:py-16">
+    <div className="max-w-5xl mx-auto px-6 pt-20 pb-12 md:pb-16">
       <motion.div
         initial={{ opacity: 0, y: 16 }}
         animate={{ opacity: 1, y: 0 }}

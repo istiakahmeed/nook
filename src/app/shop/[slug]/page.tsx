@@ -21,7 +21,7 @@ export default function ProductPage({ params }: { params: Promise<{ slug: string
 
   if (!product) {
     return (
-      <div className="max-w-7xl mx-auto px-6 py-24 text-center">
+      <div className="max-w-7xl mx-auto px-6 pt-20 pb-24 text-center">
         <h1 className="font-heading text-3xl mb-4">Product not found</h1>
         <Link href="/shop" className="text-sm tracking-widest uppercase text-charcoal/50 hover:text-charcoal link-underline">
           Back to Shop
@@ -37,7 +37,7 @@ export default function ProductPage({ params }: { params: Promise<{ slug: string
   )?.image ?? product.images[product.images.length - 1]
 
   return (
-    <div className="max-w-7xl mx-auto px-6 py-12">
+    <div className="max-w-7xl mx-auto px-6 pt-20 pb-12">
       {/* Breadcrumb */}
       <nav className="flex items-center gap-2.5 text-[11px] tracking-widest uppercase text-charcoal/35 mb-10">
         <Link href="/" className="hover:text-charcoal/70 transition-colors">Home</Link>
