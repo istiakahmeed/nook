@@ -90,15 +90,15 @@ export default function ShopPage() {
         <div className="lg:hidden flex items-center justify-between mb-2">
           <button
             onClick={() => setMobileFiltersOpen(!mobileFiltersOpen)}
-            className="flex items-center gap-2 text-xs tracking-[0.2em] uppercase text-charcoal/60 hover:text-charcoal transition-colors"
+            className="flex items-center gap-2 text-xs tracking-[0.2em] uppercase text-charcoal/60 hover:text-charcoal transition-colors group"
           >
-            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" className="transition-transform duration-200 group-hover:rotate-90">
               <line x1="4" y1="6" x2="20" y2="6" /><line x1="8" y1="12" x2="20" y2="12" /><line x1="12" y1="18" x2="20" y2="18" />
             </svg>
-            Filters{filtered.length < products.length && ` (${products.length - filtered.length} active)`}
+            Filters{filtered.length < products.length && <span className="ml-1.5 inline-flex items-center justify-center w-4 h-4 rounded-full bg-charcoal/10 text-[9px] font-medium text-charcoal/60">{products.length - filtered.length}</span>}
           </button>
           <p className="text-[11px] text-charcoal/40 tracking-wider">
-            {filtered.length} of {products.length}
+            <span className="text-charcoal/70 font-medium">{filtered.length}</span> / {products.length}
           </p>
         </div>
 
@@ -108,6 +108,7 @@ export default function ShopPage() {
             initial={{ opacity: 0, height: 0 }}
             animate={{ opacity: 1, height: "auto" }}
             exit={{ opacity: 0, height: 0 }}
+            transition={{ duration: 0.3, ease: [0.25, 0.1, 0.25, 1] }}
             className="lg:hidden overflow-hidden border border-border-light rounded-sm p-6 -mt-2 mb-4"
           >
             <FilterSidebar
@@ -128,24 +129,29 @@ export default function ShopPage() {
         )}
 
         {/* Product grid */}
-        <div className="flex-1">
+        <div className="flex-1 min-w-0">
           {/* Sort bar */}
           <div className="flex items-center justify-between mb-8 pb-6 border-b border-border-subtle">
             <p className="text-xs text-charcoal/40 tracking-wider uppercase">
-              <span className="text-charcoal/70 font-medium">{filtered.length}</span> products
+              <span className="text-charcoal/70 font-medium">{filtered.length}</span> product{filtered.length !== 1 ? "s" : ""}
             </p>
             <div className="flex items-center gap-3">
               <label className="text-[11px] tracking-[0.15em] uppercase text-charcoal/40 hidden sm:block">Sort</label>
-              <select
-                value={sortBy}
-                onChange={(e) => setSortBy(e.target.value)}
-                className="text-xs tracking-wider uppercase bg-transparent border border-border-light px-3 py-2 rounded-sm focus:outline-none focus:border-charcoal/30 transition-colors cursor-pointer appearance-none bg-[url('data:image/svg+xml;charset=utf-8,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%2212%22%20height%3D%2212%22%20viewBox%3D%220%200%2024%2024%22%20fill%3D%22none%22%20stroke%3D%22%232b2b2b%22%20stroke-width%3D%222%22%3E%3Cpolyline%20points%3D%226%209%2012%2015%2018%209%22%2F%3E%3C%2Fsvg%3E')] bg-[length:12px] bg-[right_10px_center] bg-no-repeat pr-8"
-              >
-                <option value="featured">Featured</option>
-                <option value="price-asc">Price: Low to High</option>
-                <option value="price-desc">Price: High to Low</option>
-                <option value="newest">Newest</option>
-              </select>
+              <div className="relative">
+                <select
+                  value={sortBy}
+                  onChange={(e) => setSortBy(e.target.value)}
+                  className="text-xs tracking-wider uppercase bg-warm-white border border-border-light px-3 py-2 pr-8 rounded-sm focus:outline-none focus:border-charcoal/30 transition-colors cursor-pointer appearance-none"
+                >
+                  <option value="featured">Featured</option>
+                  <option value="price-asc">Price: Low to High</option>
+                  <option value="price-desc">Price: High to Low</option>
+                  <option value="newest">Newest</option>
+                </select>
+                <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="#2b2b2b" strokeWidth="2" className="absolute right-2.5 top-1/2 -translate-y-1/2 pointer-events-none">
+                  <polyline points="6 9 12 15 18 9" />
+                </svg>
+              </div>
             </div>
           </div>
 
@@ -160,18 +166,20 @@ export default function ShopPage() {
             <motion.div
               initial={{ opacity: 0, y: 10 }}
               animate={{ opacity: 1, y: 0 }}
-              className="text-center py-20"
+              className="text-center py-24"
             >
-              <svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="#d4b896" strokeWidth="1" className="mx-auto mb-4">
-                <circle cx="11" cy="11" r="8" /><line x1="21" y1="21" x2="16.65" y2="16.65" />
-              </svg>
-              <p className="text-charcoal/40 text-sm tracking-wider uppercase mb-1">No products match your filters</p>
-              <p className="text-xs text-charcoal/30 mb-6">Try adjusting your selection</p>
+              <div className="w-16 h-16 rounded-full bg-warm-sand/10 flex items-center justify-center mx-auto mb-5">
+                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#c9b396" strokeWidth="1" className="opacity-60">
+                  <circle cx="11" cy="11" r="8" /><line x1="21" y1="21" x2="16.65" y2="16.65" />
+                </svg>
+              </div>
+              <p className="text-charcoal/45 text-sm tracking-wider uppercase mb-1.5">No products match your filters</p>
+              <p className="text-xs text-charcoal/30 mb-8 max-w-xs mx-auto leading-relaxed">Try adjusting your selection to find what you&apos;re looking for.</p>
               <button
                 onClick={() => { setSelectedRoom(null); setSelectedMaterial(null); setSelectedColor(null); setPriceRange([0, maxPrice]) }}
                 className="px-6 py-2.5 bg-charcoal text-warm-white text-xs tracking-widest uppercase hover:bg-charcoal/90 transition-colors rounded-sm"
               >
-                Clear Filters
+                Clear All Filters
               </button>
             </motion.div>
           )}

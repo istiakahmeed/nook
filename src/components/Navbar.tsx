@@ -1,6 +1,6 @@
 "use client"
 
-import { useState } from "react"
+import { useState, useEffect } from "react"
 import Link from "next/link"
 import { usePathname } from "next/navigation"
 import { motion, AnimatePresence } from "framer-motion"
@@ -14,14 +14,30 @@ const navLinks = [
 
 export default function Navbar() {
   const [mobileOpen, setMobileOpen] = useState(false)
+  const [scrolled, setScrolled] = useState(false)
   const pathname = usePathname()
   const { totalItems, toggleCart } = useCart()
 
+  useEffect(() => {
+    const onScroll = () => setScrolled(window.scrollY > 20)
+    onScroll()
+    window.addEventListener("scroll", onScroll, { passive: true })
+    return () => window.removeEventListener("scroll", onScroll)
+  }, [])
+
   return (
-    <header className="fixed top-0 left-0 right-0 z-50 glass">
+    <header
+      className={`fixed top-0 left-0 right-0 z-50 transition-all duration-500 ${
+        scrolled
+          ? "bg-warm-white/95 backdrop-blur-lg shadow-[0_1px_0_rgba(43,43,43,0.06)]"
+          : "bg-warm-white/90 backdrop-blur-md"
+      }`}
+    >
       <nav className="max-w-7xl mx-auto px-6 h-20 flex items-center justify-between">
         <Link href="/" className="relative z-10">
-          <span className="font-heading text-2xl tracking-wide text-charcoal">Nook</span>
+          <span className="font-heading text-2xl tracking-wide text-charcoal">
+            Nook
+          </span>
         </Link>
 
         <div className="hidden md:flex items-center gap-10">
@@ -31,7 +47,7 @@ export default function Navbar() {
               <Link
                 key={link.href}
                 href={link.href}
-                className={`relative text-sm tracking-[0.15em] uppercase transition-colors ${
+                className={`relative text-sm tracking-[0.15em] uppercase transition-colors duration-300 ${
                   isActive ? "text-charcoal" : "text-charcoal/50 hover:text-charcoal/80"
                 }`}
               >
@@ -50,7 +66,7 @@ export default function Navbar() {
         <div className="flex items-center gap-5">
           <Link
             href="/wishlist"
-            className={`hidden md:block text-sm tracking-[0.15em] uppercase transition-colors ${
+            className={`hidden md:block text-sm tracking-[0.15em] uppercase transition-colors duration-300 ${
               pathname === "/wishlist" ? "text-charcoal" : "text-charcoal/50 hover:text-charcoal/80"
             }`}
           >
@@ -58,7 +74,7 @@ export default function Navbar() {
           </Link>
           <button
             onClick={toggleCart}
-            className="relative text-sm tracking-[0.15em] uppercase text-charcoal/50 hover:text-charcoal/80 transition-colors"
+            className="relative text-sm tracking-[0.15em] uppercase text-charcoal/50 hover:text-charcoal/80 transition-colors duration-300"
           >
             Cart
             {totalItems > 0 && (
@@ -99,7 +115,8 @@ export default function Navbar() {
             animate={{ opacity: 1, height: "auto" }}
             exit={{ opacity: 0, height: 0 }}
             transition={{ duration: 0.3, ease: [0.77, 0, 0.18, 1] }}
-            className="overflow-hidden bg-warm-white border-t border-border-light"
+            className="overflow-hidden border-t border-border-light"
+            style={{ backgroundColor: "rgba(253,250,245,0.98)" }}
           >
             <div className="px-6 py-8 flex flex-col gap-5">
               {navLinks.map((link) => {

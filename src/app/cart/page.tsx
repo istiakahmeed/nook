@@ -4,8 +4,12 @@ import Link from "next/link"
 import { motion } from "framer-motion"
 import { useCart } from "@/lib/cart-context"
 
+const FREE_SHIPPING_THRESHOLD = 500
+
 export default function CartPage() {
   const { state, removeItem, updateQuantity, totalPrice } = useCart()
+  const remainingForFree = FREE_SHIPPING_THRESHOLD - totalPrice
+  const progress = Math.min((totalPrice / FREE_SHIPPING_THRESHOLD) * 100, 100)
 
   return (
     <div className="max-w-7xl mx-auto px-6 py-12 md:py-16">
@@ -23,11 +27,13 @@ export default function CartPage() {
       </motion.div>
 
       {state.items.length === 0 ? (
-        <div className="text-center py-20">
-          <svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="#d4b896" strokeWidth="0.8" className="mx-auto mb-4">
-            <circle cx="9" cy="21" r="1" /><circle cx="20" cy="21" r="1" />
-            <path d="M1 1h4l2.68 13.39a2 2 0 002 1.61h9.72a2 2 0 002-1.61L23 6H6" />
-          </svg>
+        <div className="text-center py-24">
+          <div className="w-16 h-16 rounded-full bg-warm-sand/10 flex items-center justify-center mx-auto mb-5">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#c9b396" strokeWidth="0.8" className="opacity-60">
+              <circle cx="9" cy="21" r="1" /><circle cx="20" cy="21" r="1" />
+              <path d="M1 1h4l2.68 13.39a2 2 0 002 1.61h9.72a2 2 0 002-1.61L23 6H6" />
+            </svg>
+          </div>
           <p className="text-charcoal/35 text-sm tracking-wider uppercase mb-6">Your cart is empty</p>
           <Link
             href="/shop"
@@ -39,6 +45,28 @@ export default function CartPage() {
       ) : (
         <div className="grid lg:grid-cols-3 gap-12">
           <div className="lg:col-span-2 space-y-5">
+            {/* Free shipping indicator */}
+            <div className="bg-warm-sand/5 border border-warm-sand/15 rounded-sm p-4 mb-6">
+              <div className="flex items-center justify-between mb-2.5">
+                <span className="text-[11px] tracking-wider uppercase">
+                  {remainingForFree > 0
+                    ? <><span className="text-charcoal/70 font-medium">${remainingForFree.toLocaleString()}</span> <span className="text-charcoal/40">away from free shipping</span></>
+                    : <span className="text-charcoal/70 font-medium">You qualify for free shipping!</span>}
+                </span>
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#c9b396" strokeWidth="1.5" className="flex-shrink-0">
+                  <polyline points="20 6 9 17 4 12" />
+                </svg>
+              </div>
+              <div className="w-full h-1 bg-warm-sand/10 rounded-full overflow-hidden">
+                <motion.div
+                  initial={{ width: 0 }}
+                  animate={{ width: `${progress}%` }}
+                  transition={{ duration: 0.6, ease: [0.25, 0.1, 0.25, 1] }}
+                  className="h-full bg-warm-sand/50 rounded-full"
+                />
+              </div>
+            </div>
+
             {state.items.map((item) => (
               <motion.div
                 key={item.product.id}
@@ -46,13 +74,13 @@ export default function CartPage() {
                 initial={{ opacity: 0 }}
                 animate={{ opacity: 1 }}
                 exit={{ opacity: 0 }}
-                className="flex gap-5 pb-6 border-b border-border-subtle"
+                className="flex gap-5 pb-6 border-b border-border-subtle group"
               >
                 <div className="w-24 h-28 rounded-sm flex-shrink-0 overflow-hidden relative bg-border-light shadow-soft">
                   <img
                     src={item.product.images[0]}
                     alt={item.product.name}
-                    className="absolute inset-0 w-full h-full object-cover"
+                    className="absolute inset-0 w-full h-full object-cover transition-transform duration-500 ease-out group-hover:scale-105"
                   />
                 </div>
                 <div className="flex-1 min-w-0">
@@ -111,7 +139,9 @@ export default function CartPage() {
                   </div>
                   <div className="flex justify-between">
                     <span className="text-charcoal/60">Shipping</span>
-                    <span className="text-charcoal/35 text-xs">Calculated at checkout</span>
+                    <span className="text-charcoal/35 text-xs">
+                      {remainingForFree > 0 ? "Calculated at checkout" : "Free"}
+                    </span>
                   </div>
                   <div className="flex justify-between pt-3 mt-3 border-t border-border-subtle">
                     <span className="font-heading">Total</span>

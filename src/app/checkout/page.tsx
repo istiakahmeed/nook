@@ -4,6 +4,8 @@ import { motion } from "framer-motion"
 import { useCart } from "@/lib/cart-context"
 import Link from "next/link"
 
+const steps = ["Contact", "Shipping", "Payment"]
+
 export default function CheckoutPage() {
   const { totalPrice } = useCart()
 
@@ -18,6 +20,35 @@ export default function CheckoutPage() {
         <p className="text-[11px] tracking-[0.25em] uppercase text-warm-sand mb-3">Secure Checkout</p>
         <h1 className="font-heading text-4xl md:text-5xl">Checkout</h1>
       </motion.div>
+
+      {/* Step indicator */}
+      <div className="hidden sm:flex items-center justify-center gap-0 mb-14">
+        {steps.map((step, i) => (
+          <div key={step} className="flex items-center">
+            <div className={`flex items-center gap-2.5 px-5 py-2 rounded-full ${
+              i <= 0 ? "bg-charcoal/5" : ""
+            }`}>
+              <span className={`w-6 h-6 rounded-full flex items-center justify-center text-[10px] font-medium tracking-wider ${
+                i < 0
+                  ? "bg-charcoal text-warm-white"
+                  : i === 0
+                    ? "bg-charcoal text-warm-white"
+                    : "bg-border-light text-charcoal/40"
+              }`}>
+                {i + 1}
+              </span>
+              <span className={`text-[11px] tracking-[0.15em] uppercase ${
+                i === 0 ? "text-charcoal font-medium" : "text-charcoal/35"
+              }`}>
+                {step}
+              </span>
+            </div>
+            {i < steps.length - 1 && (
+              <div className="w-12 h-px bg-border-light" />
+            )}
+          </div>
+        ))}
+      </div>
 
       <div className="grid lg:grid-cols-5 gap-12">
         <div className="lg:col-span-3 space-y-10">
@@ -34,7 +65,7 @@ export default function CheckoutPage() {
                 <input
                   type="email"
                   placeholder="you@example.com"
-                  className="w-full px-4 py-3 border border-border-light bg-transparent text-sm rounded-sm focus:outline-none focus:border-charcoal/40 transition-colors placeholder:text-charcoal/25"
+                  className="w-full px-4 py-3 border border-border-light bg-transparent text-sm rounded-sm focus:outline-none focus:border-charcoal/40 focus:ring-1 focus:ring-charcoal/10 transition-all placeholder:text-charcoal/25"
                 />
               </div>
             </div>
@@ -51,33 +82,33 @@ export default function CheckoutPage() {
               <div className="grid grid-cols-2 gap-4">
                 <div>
                   <label className="block text-[11px] tracking-[0.15em] uppercase text-charcoal/50 mb-2">First name</label>
-                  <input type="text" placeholder="First name" className="w-full px-4 py-3 border border-border-light bg-transparent text-sm rounded-sm focus:outline-none focus:border-charcoal/40 transition-colors placeholder:text-charcoal/25" />
+                  <input type="text" placeholder="First name" className="w-full px-4 py-3 border border-border-light bg-transparent text-sm rounded-sm focus:outline-none focus:border-charcoal/40 focus:ring-1 focus:ring-charcoal/10 transition-all placeholder:text-charcoal/25" />
                 </div>
                 <div>
                   <label className="block text-[11px] tracking-[0.15em] uppercase text-charcoal/50 mb-2">Last name</label>
-                  <input type="text" placeholder="Last name" className="w-full px-4 py-3 border border-border-light bg-transparent text-sm rounded-sm focus:outline-none focus:border-charcoal/40 transition-colors placeholder:text-charcoal/25" />
+                  <input type="text" placeholder="Last name" className="w-full px-4 py-3 border border-border-light bg-transparent text-sm rounded-sm focus:outline-none focus:border-charcoal/40 focus:ring-1 focus:ring-charcoal/10 transition-all placeholder:text-charcoal/25" />
                 </div>
               </div>
               <div>
                 <label className="block text-[11px] tracking-[0.15em] uppercase text-charcoal/50 mb-2">Address</label>
-                <input type="text" placeholder="Street address" className="w-full px-4 py-3 border border-border-light bg-transparent text-sm rounded-sm focus:outline-none focus:border-charcoal/40 transition-colors placeholder:text-charcoal/25" />
+                <input type="text" placeholder="Street address" className="w-full px-4 py-3 border border-border-light bg-transparent text-sm rounded-sm focus:outline-none focus:border-charcoal/40 focus:ring-1 focus:ring-charcoal/10 transition-all placeholder:text-charcoal/25" />
               </div>
               <div>
                 <label className="block text-[11px] tracking-[0.15em] uppercase text-charcoal/50 mb-2">Apartment (optional)</label>
-                <input type="text" placeholder="Apt, suite, unit, etc." className="w-full px-4 py-3 border border-border-light bg-transparent text-sm rounded-sm focus:outline-none focus:border-charcoal/40 transition-colors placeholder:text-charcoal/25" />
+                <input type="text" placeholder="Apt, suite, unit, etc." className="w-full px-4 py-3 border border-border-light bg-transparent text-sm rounded-sm focus:outline-none focus:border-charcoal/40 focus:ring-1 focus:ring-charcoal/10 transition-all placeholder:text-charcoal/25" />
               </div>
               <div className="grid grid-cols-3 gap-4">
                 <div>
                   <label className="block text-[11px] tracking-[0.15em] uppercase text-charcoal/50 mb-2">City</label>
-                  <input type="text" placeholder="City" className="w-full px-4 py-3 border border-border-light bg-transparent text-sm rounded-sm focus:outline-none focus:border-charcoal/40 transition-colors placeholder:text-charcoal/25" />
+                  <input type="text" placeholder="City" className="w-full px-4 py-3 border border-border-light bg-transparent text-sm rounded-sm focus:outline-none focus:border-charcoal/40 focus:ring-1 focus:ring-charcoal/10 transition-all placeholder:text-charcoal/25" />
                 </div>
                 <div>
                   <label className="block text-[11px] tracking-[0.15em] uppercase text-charcoal/50 mb-2">State</label>
-                  <input type="text" placeholder="State" className="w-full px-4 py-3 border border-border-light bg-transparent text-sm rounded-sm focus:outline-none focus:border-charcoal/40 transition-colors placeholder:text-charcoal/25" />
+                  <input type="text" placeholder="State" className="w-full px-4 py-3 border border-border-light bg-transparent text-sm rounded-sm focus:outline-none focus:border-charcoal/40 focus:ring-1 focus:ring-charcoal/10 transition-all placeholder:text-charcoal/25" />
                 </div>
                 <div>
                   <label className="block text-[11px] tracking-[0.15em] uppercase text-charcoal/50 mb-2">ZIP code</label>
-                  <input type="text" placeholder="ZIP" className="w-full px-4 py-3 border border-border-light bg-transparent text-sm rounded-sm focus:outline-none focus:border-charcoal/40 transition-colors placeholder:text-charcoal/25" />
+                  <input type="text" placeholder="ZIP" className="w-full px-4 py-3 border border-border-light bg-transparent text-sm rounded-sm focus:outline-none focus:border-charcoal/40 focus:ring-1 focus:ring-charcoal/10 transition-all placeholder:text-charcoal/25" />
                 </div>
               </div>
             </div>
@@ -93,16 +124,16 @@ export default function CheckoutPage() {
             <div className="space-y-4">
               <div>
                 <label className="block text-[11px] tracking-[0.15em] uppercase text-charcoal/50 mb-2">Card number</label>
-                <input type="text" placeholder="0000 0000 0000 0000" className="w-full px-4 py-3 border border-border-light bg-transparent text-sm rounded-sm focus:outline-none focus:border-charcoal/40 transition-colors placeholder:text-charcoal/25" />
+                <input type="text" placeholder="0000 0000 0000 0000" className="w-full px-4 py-3 border border-border-light bg-transparent text-sm rounded-sm focus:outline-none focus:border-charcoal/40 focus:ring-1 focus:ring-charcoal/10 transition-all placeholder:text-charcoal/25" />
               </div>
               <div className="grid grid-cols-2 gap-4">
                 <div>
                   <label className="block text-[11px] tracking-[0.15em] uppercase text-charcoal/50 mb-2">Expiry date</label>
-                  <input type="text" placeholder="MM / YY" className="w-full px-4 py-3 border border-border-light bg-transparent text-sm rounded-sm focus:outline-none focus:border-charcoal/40 transition-colors placeholder:text-charcoal/25" />
+                  <input type="text" placeholder="MM / YY" className="w-full px-4 py-3 border border-border-light bg-transparent text-sm rounded-sm focus:outline-none focus:border-charcoal/40 focus:ring-1 focus:ring-charcoal/10 transition-all placeholder:text-charcoal/25" />
                 </div>
                 <div>
                   <label className="block text-[11px] tracking-[0.15em] uppercase text-charcoal/50 mb-2">CVC</label>
-                  <input type="text" placeholder="•••" className="w-full px-4 py-3 border border-border-light bg-transparent text-sm rounded-sm focus:outline-none focus:border-charcoal/40 transition-colors placeholder:text-charcoal/25" />
+                  <input type="text" placeholder="..." className="w-full px-4 py-3 border border-border-light bg-transparent text-sm rounded-sm focus:outline-none focus:border-charcoal/40 focus:ring-1 focus:ring-charcoal/10 transition-all placeholder:text-charcoal/25" />
                 </div>
               </div>
             </div>

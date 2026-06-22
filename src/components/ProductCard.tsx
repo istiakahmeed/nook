@@ -19,7 +19,7 @@ export default function ProductCard({ product, index = 0 }: { product: Product; 
       transition={{ duration: 0.5, delay: index * 0.04, ease: [0.25, 0.1, 0.25, 1] }}
       className="group"
     >
-      <div className="relative aspect-[4/5] rounded-sm overflow-hidden mb-4 bg-border-light shadow-soft">
+      <div className="relative aspect-[4/5] rounded-sm overflow-hidden mb-4 bg-border-light shadow-soft hover:shadow-card transition-shadow duration-500">
         <img
           src={product.images[0]}
           alt={product.name}
@@ -64,7 +64,7 @@ export default function ProductCard({ product, index = 0 }: { product: Product; 
           </button>
         </div>
 
-        {/* Quick shop overlay on hover */}
+        {/* Quick shop overlay */}
         <div className="absolute bottom-0 left-0 right-0 p-4 translate-y-full group-hover:translate-y-0 transition-transform duration-300 ease-out">
           <button
             onClick={(e) => {
@@ -78,8 +78,8 @@ export default function ProductCard({ product, index = 0 }: { product: Product; 
         </div>
       </div>
 
-      <Link href={`/shop/${product.slug}`} className="block">
-        <h3 className="font-heading text-sm md:text-base mb-0.5 group-hover:opacity-60 transition-opacity duration-200">
+      <Link href={`/shop/${product.slug}`} className="block group/link">
+        <h3 className="font-heading text-sm md:text-base mb-0.5 group-hover/link:opacity-60 transition-opacity duration-200">
           {product.name}
         </h3>
         <p className="text-[11px] text-charcoal/45 tracking-[0.12em] uppercase mb-1.5">{product.tagline}</p>

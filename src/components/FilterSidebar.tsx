@@ -19,8 +19,8 @@ interface FilterSidebarProps {
 
 function FilterGroup({ label, children }: { label: string; children: React.ReactNode }) {
   return (
-    <div>
-      <h4 className="text-[11px] tracking-[0.2em] uppercase text-charcoal/50 mb-3.5">{label}</h4>
+    <div className="pb-6 border-b border-border-subtle last:border-0 last:pb-0">
+      <h4 className="text-[10px] tracking-[0.25em] uppercase text-charcoal/45 mb-4">{label}</h4>
       {children}
     </div>
   )
@@ -79,19 +79,19 @@ export default function FilterSidebar({
       transition={{ duration: 0.4, ease: [0.25, 0.1, 0.25, 1] }}
       className="w-full lg:w-64 flex-shrink-0"
     >
-      <div className="sticky top-28 space-y-9">
+      <div className="sticky top-28 space-y-6">
         {/* Header */}
-        <div className="flex items-center justify-between">
-          <h3 className="text-[11px] tracking-[0.2em] uppercase text-charcoal/50">
-            Filters
+        <div className="flex items-center justify-between pb-6 border-b border-border-subtle">
+          <div>
+            <h3 className="text-[11px] tracking-[0.2em] uppercase text-charcoal/50">Filters</h3>
             {hasFilters && (
-              <span className="ml-2 text-charcoal/25">· active</span>
+              <p className="text-[10px] text-charcoal/25 mt-0.5">Active filters applied</p>
             )}
-          </h3>
+          </div>
           {hasFilters && (
             <button
               onClick={clearFilters}
-              className="text-[10px] tracking-[0.15em] uppercase text-charcoal/35 hover:text-charcoal transition-colors link-underline"
+              className="text-[10px] tracking-[0.15em] uppercase text-charcoal/35 hover:text-charcoal transition-colors"
             >
               Clear All
             </button>
@@ -144,8 +144,12 @@ export default function FilterSidebar({
         </FilterGroup>
 
         {/* Price Range */}
-        <FilterGroup label={`Price Range · $0 – $${priceRange[1].toLocaleString()}`}>
+        <FilterGroup label={`Price Range`}>
           <div className="space-y-3">
+            <div className="flex items-center justify-between">
+              <span className="text-xs text-charcoal/70 font-medium">${priceRange[1].toLocaleString()}</span>
+              <span className="text-[10px] text-charcoal/30">Max ${maxPrice.toLocaleString()}</span>
+            </div>
             <input
               type="range"
               min={0}
@@ -155,7 +159,7 @@ export default function FilterSidebar({
               onChange={(e) => setPriceRange([priceRange[0], parseInt(e.target.value)])}
               className="w-full accent-charcoal cursor-pointer"
             />
-            <div className="flex justify-between text-[11px] text-charcoal/40">
+            <div className="flex justify-between text-[10px] text-charcoal/30">
               <span>$0</span>
               <span>${maxPrice.toLocaleString()}</span>
             </div>

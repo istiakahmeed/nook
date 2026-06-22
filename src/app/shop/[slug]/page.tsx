@@ -5,7 +5,7 @@ import { use } from "react"
 import { motion, AnimatePresence } from "framer-motion"
 import Link from "next/link"
 import ProductCard from "@/components/ProductCard"
-import { getProductBySlug, getRelatedProducts } from "@/lib/data"
+import { getProductBySlug, getRelatedProducts, roomScenes } from "@/lib/data"
 import { useCart } from "@/lib/cart-context"
 import { useWishlist } from "@/lib/wishlist-context"
 
@@ -32,21 +32,20 @@ export default function ProductPage({ params }: { params: Promise<{ slug: string
 
   const related = getRelatedProducts(product)
   const wishlisted = isWishlisted(product.id)
+  const inRoomImage = roomScenes.find((s) =>
+    s.hotspots.some((h) => h.productId === product.id)
+  )?.image ?? product.images[product.images.length - 1]
 
   return (
     <div className="max-w-7xl mx-auto px-6 py-12">
       {/* Breadcrumb */}
-      <motion.div
-        initial={{ opacity: 0, y: -8 }}
-        animate={{ opacity: 1, y: 0 }}
-        className="flex items-center gap-2.5 text-[11px] tracking-widest uppercase text-charcoal/35 mb-10"
-      >
+      <nav className="flex items-center gap-2.5 text-[11px] tracking-widest uppercase text-charcoal/35 mb-10">
         <Link href="/" className="hover:text-charcoal/70 transition-colors">Home</Link>
         <span className="text-charcoal/15">/</span>
         <Link href="/shop" className="hover:text-charcoal/70 transition-colors">Shop</Link>
         <span className="text-charcoal/15">/</span>
-        <span className="text-charcoal/60">{product.name}</span>
-      </motion.div>
+        <span className="text-charcoal/60 truncate">{product.name}</span>
+      </nav>
 
       <div className="grid md:grid-cols-2 gap-12 lg:gap-20">
         {/* Gallery */}
@@ -57,24 +56,28 @@ export default function ProductPage({ params }: { params: Promise<{ slug: string
                 key={selectedImage}
                 src={product.images[selectedImage]}
                 alt={product.name}
-                initial={{ opacity: 0 }}
-                animate={{ opacity: 1 }}
-                exit={{ opacity: 0 }}
-                transition={{ duration: 0.3 }}
+                initial={{ opacity: 0, scale: 1.02 }}
+                animate={{ opacity: 1, scale: 1 }}
+                exit={{ opacity: 0, scale: 0.98 }}
+                transition={{ duration: 0.35, ease: [0.25, 0.1, 0.25, 1] }}
                 className="absolute inset-0 w-full h-full object-cover"
               />
             </AnimatePresence>
             <div className="absolute inset-0 bg-gradient-to-t from-black/8 to-transparent pointer-events-none" />
 
-            {/* Badge */}
             {product.newArrival && (
               <span className="absolute top-5 left-5 px-3 py-1.5 bg-warm-white/95 backdrop-blur-sm text-charcoal text-[10px] tracking-[0.15em] uppercase font-medium rounded-sm shadow-xs">
                 New Arrival
               </span>
             )}
+
+            {!product.inStock && (
+              <span className="absolute top-5 right-5 px-3 py-1.5 bg-charcoal/80 backdrop-blur-sm text-warm-white text-[10px] tracking-[0.15em] uppercase rounded-sm">
+                Made to Order
+              </span>
+            )}
           </div>
 
-          {/* Thumbnail strip */}
           <div className="flex gap-3">
             {product.images.map((img, i) => (
               <button
@@ -151,112 +154,125 @@ export default function ProductPage({ params }: { params: Promise<{ slug: string
             initial={{ opacity: 0, y: 12 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.5, delay: 0.15 }}
-            className="mb-8 border border-border-light rounded-sm overflow-hidden"
+            className="mb-8"
           >
-            <div className="flex border-b border-border-light">
+            <div className="flex gap-0 border-b border-border-light">
               <button
                 onClick={() => setActiveTab("details")}
-                className={`flex-1 py-3 text-[11px] tracking-[0.2em] uppercase transition-colors ${
-                  activeTab === "details" ? "bg-charcoal text-warm-white" : "text-charcoal/50 hover:text-charcoal/80"
+                className={`relative px-6 py-3 text-[11px] tracking-[0.2em] uppercase transition-colors ${
+                  activeTab === "details" ? "text-charcoal" : "text-charcoal/40 hover:text-charcoal/70"
                 }`}
               >
                 Details
+                {activeTab === "details" && (
+                  <motion.span layoutId="tab-underline" className="absolute bottom-0 left-0 right-0 h-px bg-charcoal" />
+                )}
               </button>
               <button
                 onClick={() => setActiveTab("shipping")}
-                className={`flex-1 py-3 text-[11px] tracking-[0.2em] uppercase transition-colors ${
-                  activeTab === "shipping" ? "bg-charcoal text-warm-white" : "text-charcoal/50 hover:text-charcoal/80"
+                className={`relative px-6 py-3 text-[11px] tracking-[0.2em] uppercase transition-colors ${
+                  activeTab === "shipping" ? "text-charcoal" : "text-charcoal/40 hover:text-charcoal/70"
                 }`}
               >
                 Shipping
+                {activeTab === "shipping" && (
+                  <motion.span layoutId="tab-underline" className="absolute bottom-0 left-0 right-0 h-px bg-charcoal" />
+                )}
               </button>
             </div>
 
-            <AnimatePresence mode="wait">
-              {activeTab === "details" ? (
-                <motion.div
-                  key="details"
-                  initial={{ opacity: 0 }}
-                  animate={{ opacity: 1 }}
-                  exit={{ opacity: 0 }}
-                  className="p-5 space-y-4"
-                >
-                  {/* SVG Dimensions */}
-                  <svg viewBox="0 0 200 110" className="w-full max-w-[200px] mx-auto mb-4">
-                    <rect x="20" y="10" width="160" height="90" fill="none" stroke="#2b2b2b" strokeWidth="0.8" rx="2" />
-                    <line x1="20" y1="5" x2="20" y2="105" stroke="#2b2b2b" strokeWidth="0.4" strokeDasharray="2 3" />
-                    <line x1="180" y1="5" x2="180" y2="105" stroke="#2b2b2b" strokeWidth="0.4" strokeDasharray="2 3" />
-                    <line x1="15" y1="10" x2="205" y2="10" stroke="#2b2b2b" strokeWidth="0.4" strokeDasharray="2 3" />
-                    <line x1="15" y1="100" x2="205" y2="100" stroke="#2b2b2b" strokeWidth="0.4" strokeDasharray="2 3" />
-                    <text x="100" y="120" textAnchor="middle" fontSize="9" fill="#2b2b2b">{product.dimensions.w}cm</text>
-                    <text x="215" y="60" textAnchor="start" fontSize="9" fill="#2b2b2b" transform="rotate(90,215,60)">{product.dimensions.h}cm</text>
-                    <text x="100" y="-5" textAnchor="middle" fontSize="8" fill="#8a8a8a">Top View</text>
-                    <text x="195" y="35" textAnchor="start" fontSize="8" fill="#8a8a8a">D: {product.dimensions.d}cm</text>
-                  </svg>
+            <div className="border-x border-border-light border-b rounded-b-sm">
+              <AnimatePresence mode="wait">
+                {activeTab === "details" ? (
+                  <motion.div
+                    key="details"
+                    initial={{ opacity: 0 }}
+                    animate={{ opacity: 1 }}
+                    exit={{ opacity: 0 }}
+                    className="p-5 space-y-4"
+                  >
+                    <svg viewBox="0 0 200 110" className="w-full max-w-[200px] mx-auto mb-4">
+                      <rect x="20" y="10" width="160" height="90" fill="none" stroke="#2b2b2b" strokeWidth="0.8" rx="2" />
+                      <line x1="20" y1="5" x2="20" y2="105" stroke="#2b2b2b" strokeWidth="0.4" strokeDasharray="2 3" />
+                      <line x1="180" y1="5" x2="180" y2="105" stroke="#2b2b2b" strokeWidth="0.4" strokeDasharray="2 3" />
+                      <line x1="15" y1="10" x2="205" y2="10" stroke="#2b2b2b" strokeWidth="0.4" strokeDasharray="2 3" />
+                      <line x1="15" y1="100" x2="205" y2="100" stroke="#2b2b2b" strokeWidth="0.4" strokeDasharray="2 3" />
+                      <text x="100" y="120" textAnchor="middle" fontSize="9" fill="#2b2b2b">{product.dimensions.w}cm</text>
+                      <text x="215" y="60" textAnchor="start" fontSize="9" fill="#2b2b2b" transform="rotate(90,215,60)">{product.dimensions.h}cm</text>
+                      <text x="100" y="-5" textAnchor="middle" fontSize="8" fill="#8a8a8a">Top View</text>
+                      <text x="195" y="35" textAnchor="start" fontSize="8" fill="#8a8a8a">D: {product.dimensions.d}cm</text>
+                    </svg>
 
-                  <div className="grid grid-cols-2 gap-3 text-sm">
-                    <div className="flex items-center justify-between py-2 border-b border-border-subtle">
-                      <span className="text-charcoal/50 text-xs">Material</span>
-                      <span className="text-xs font-medium text-right">{product.material}</span>
-                    </div>
-                    <div className="flex items-center justify-between py-2 border-b border-border-subtle">
-                      <span className="text-charcoal/50 text-xs">Weight</span>
-                      <span className="text-xs font-medium">{(product.weight / 1000).toFixed(1)} kg</span>
-                    </div>
-                    <div className="flex items-center justify-between py-2 border-b border-border-subtle">
-                      <span className="text-charcoal/50 text-xs">Assembly</span>
-                      <span className="text-xs font-medium">{product.assemblyRequired ? "Required" : "Not required"}</span>
-                    </div>
-                    <div className="flex items-center justify-between py-2 border-b border-border-subtle">
-                      <span className="text-charcoal/50 text-xs">Stock</span>
-                      <span className="text-xs font-medium">{product.inStock ? "In Stock" : "Made to Order"}</span>
-                    </div>
-                  </div>
-                </motion.div>
-              ) : (
-                <motion.div
-                  key="shipping"
-                  initial={{ opacity: 0 }}
-                  animate={{ opacity: 1 }}
-                  exit={{ opacity: 0 }}
-                  className="p-5"
-                >
-                  <div className="space-y-4 text-sm">
-                    <div className="flex gap-3">
-                      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#d4b896" strokeWidth="1.5" className="flex-shrink-0 mt-0.5">
-                        <rect x="3" y="3" width="18" height="18" rx="2" /><line x1="3" y1="9" x2="21" y2="9" /><line x1="9" y1="21" x2="9" y2="9" />
-                      </svg>
-                      <div>
-                        <p className="text-xs font-medium mb-0.5">Delivery</p>
-                        <p className="text-xs text-charcoal/50">
-                          {product.inStock
-                            ? "Ships within 5–7 business days via white glove delivery."
-                            : "Handcrafted to order. Ships in 8–10 weeks."}
-                        </p>
+                    <div className="grid grid-cols-2 gap-3 text-sm">
+                      <div className="flex items-center justify-between py-2 border-b border-border-subtle">
+                        <span className="text-charcoal/50 text-xs">Material</span>
+                        <span className="text-xs font-medium text-right">{product.material}</span>
+                      </div>
+                      <div className="flex items-center justify-between py-2 border-b border-border-subtle">
+                        <span className="text-charcoal/50 text-xs">Weight</span>
+                        <span className="text-xs font-medium">{(product.weight / 1000).toFixed(1)} kg</span>
+                      </div>
+                      <div className="flex items-center justify-between py-2 border-b border-border-subtle">
+                        <span className="text-charcoal/50 text-xs">Assembly</span>
+                        <span className="text-xs font-medium">{product.assemblyRequired ? "Required" : "Not required"}</span>
+                      </div>
+                      <div className="flex items-center justify-between py-2 border-b border-border-subtle">
+                        <span className="text-charcoal/50 text-xs">Stock</span>
+                        <span className="text-xs font-medium">{product.inStock ? "In Stock" : "Made to Order"}</span>
                       </div>
                     </div>
-                    <div className="flex gap-3">
-                      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#d4b896" strokeWidth="1.5" className="flex-shrink-0 mt-0.5">
-                        <path d="M12 22s-8-4.5-8-11.8A8 8 0 0112 2a8 8 0 018 8.2c0 7.3-8 11.8-8 11.8z" /><circle cx="12" cy="10" r="3" />
-                      </svg>
-                      <div>
-                        <p className="text-xs font-medium mb-0.5">White Glove</p>
-                        <p className="text-xs text-charcoal/50">In-room delivery, assembly, and packaging removal included.</p>
+                  </motion.div>
+                ) : (
+                  <motion.div
+                    key="shipping"
+                    initial={{ opacity: 0 }}
+                    animate={{ opacity: 1 }}
+                    exit={{ opacity: 0 }}
+                    className="p-5"
+                  >
+                    <div className="space-y-4 text-sm">
+                      <div className="flex gap-3">
+                        <div className="w-9 h-9 rounded-full bg-warm-sand/10 flex items-center justify-center flex-shrink-0">
+                          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#c9b396" strokeWidth="1.5">
+                            <rect x="3" y="3" width="18" height="18" rx="2" /><line x1="3" y1="9" x2="21" y2="9" /><line x1="9" y1="21" x2="9" y2="9" />
+                          </svg>
+                        </div>
+                        <div>
+                          <p className="text-xs font-medium mb-0.5">Delivery</p>
+                          <p className="text-xs text-charcoal/50">
+                            {product.inStock
+                              ? "Ships within 5–7 business days via white glove delivery."
+                              : "Handcrafted to order. Ships in 8–10 weeks."}
+                          </p>
+                        </div>
+                      </div>
+                      <div className="flex gap-3">
+                        <div className="w-9 h-9 rounded-full bg-warm-sand/10 flex items-center justify-center flex-shrink-0">
+                          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#c9b396" strokeWidth="1.5">
+                            <path d="M12 22s-8-4.5-8-11.8A8 8 0 0112 2a8 8 0 018 8.2c0 7.3-8 11.8-8 11.8z" /><circle cx="12" cy="10" r="3" />
+                          </svg>
+                        </div>
+                        <div>
+                          <p className="text-xs font-medium mb-0.5">White Glove</p>
+                          <p className="text-xs text-charcoal/50">In-room delivery, assembly, and packaging removal included.</p>
+                        </div>
+                      </div>
+                      <div className="flex gap-3">
+                        <div className="w-9 h-9 rounded-full bg-warm-sand/10 flex items-center justify-center flex-shrink-0">
+                          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#c9b396" strokeWidth="1.5">
+                            <polyline points="23 4 23 10 17 10" /><path d="M20.49 15a9 9 0 11-2.12-9.36L23 10" />
+                          </svg>
+                        </div>
+                        <div>
+                          <p className="text-xs font-medium mb-0.5">Returns</p>
+                          <p className="text-xs text-charcoal/50">Free returns within 30 days of delivery.</p>
+                        </div>
                       </div>
                     </div>
-                    <div className="flex gap-3">
-                      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#d4b896" strokeWidth="1.5" className="flex-shrink-0 mt-0.5">
-                        <polyline points="23 4 23 10 17 10" /><path d="M20.49 15a9 9 0 11-2.12-9.36L23 10" />
-                      </svg>
-                      <div>
-                        <p className="text-xs font-medium mb-0.5">Returns</p>
-                        <p className="text-xs text-charcoal/50">Free returns within 30 days of delivery.</p>
-                      </div>
-                    </div>
-                  </div>
-                </motion.div>
-              )}
-            </AnimatePresence>
+                  </motion.div>
+                )}
+              </AnimatePresence>
+            </div>
           </motion.div>
 
           {/* Quantity & Add to Cart */}
@@ -311,19 +327,25 @@ export default function ProductPage({ params }: { params: Promise<{ slug: string
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             transition={{ delay: 0.4 }}
-            className="flex items-center gap-5 text-[11px] text-charcoal/40 tracking-wider uppercase"
+            className="flex flex-wrap items-center gap-x-6 gap-y-2 text-[11px] text-charcoal/40 tracking-wider uppercase"
           >
             <span className="flex items-center gap-1.5">
-              <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#c9b396" strokeWidth="1.5">
+              <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#c9b396" strokeWidth="1.5" className="flex-shrink-0">
                 <polyline points="20 6 9 17 4 12" />
               </svg>
               Free shipping over $500
             </span>
             <span className="flex items-center gap-1.5">
-              <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#c9b396" strokeWidth="1.5">
+              <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#c9b396" strokeWidth="1.5" className="flex-shrink-0">
                 <polyline points="20 6 9 17 4 12" />
               </svg>
               30-day returns
+            </span>
+            <span className="flex items-center gap-1.5">
+              <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#c9b396" strokeWidth="1.5" className="flex-shrink-0">
+                <path d="M12 22s-8-4.5-8-11.8A8 8 0 0112 2a8 8 0 018 8.2c0 7.3-8 11.8-8 11.8z" />
+              </svg>
+              White glove delivery
             </span>
           </motion.div>
         </div>
@@ -365,7 +387,7 @@ export default function ProductPage({ params }: { params: Promise<{ slug: string
           </div>
           <div className="aspect-[16/9] bg-border-light rounded-sm relative overflow-hidden shadow-card">
             <img
-              src={product.images[0]}
+              src={inRoomImage}
               alt={`${product.name} in situ`}
               className="absolute inset-0 w-full h-full object-cover"
             />

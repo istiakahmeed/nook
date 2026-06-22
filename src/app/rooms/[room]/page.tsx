@@ -108,17 +108,33 @@ export default function RoomPage({ params }: { params: Promise<{ room: string }>
           whileInView={{ opacity: 1, y: 0 }}
           viewport={{ once: true, margin: "-60px" }}
         >
-          <h2 className="font-heading text-2xl md:text-3xl mb-8">Explore Other Rooms</h2>
-          <div className="flex flex-wrap gap-3">
+          <div className="flex items-end justify-between mb-10">
+            <div>
+              <p className="text-[11px] tracking-[0.25em] uppercase text-warm-sand mb-3">Explore More</p>
+              <h2 className="font-heading text-2xl md:text-3xl">Other Rooms</h2>
+            </div>
+          </div>
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
             {roomScenes
               .filter((s) => s.roomType.toLowerCase().replace(/\s+/g, "-") !== room)
               .map((s) => (
                 <Link
                   key={s.id}
                   href={`/rooms/${s.roomType.toLowerCase().replace(/\s+/g, "-")}`}
-                  className="px-6 py-3 border border-border-light text-sm tracking-widest uppercase hover:border-charcoal/30 hover:bg-charcoal/05 transition-all duration-200 rounded-sm"
+                  className="group block"
                 >
-                  {s.roomType}
+                  <div className="aspect-[16/10] rounded-sm relative overflow-hidden bg-border-light">
+                    <img
+                      src={s.image}
+                      alt={s.roomType}
+                      className="absolute inset-0 w-full h-full object-cover transition-transform duration-500 ease-out group-hover:scale-105"
+                    />
+                    <div className="absolute inset-0 bg-gradient-to-t from-black/50 via-transparent to-black/10" />
+                    <div className="absolute bottom-0 left-0 right-0 p-5">
+                      <h3 className="font-heading text-lg text-white">{s.roomType}</h3>
+                      <p className="text-[10px] text-white/50 tracking-wider uppercase mt-0.5">{s.hotspots.length} products</p>
+                    </div>
+                  </div>
                 </Link>
               ))}
           </div>

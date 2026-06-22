@@ -6,6 +6,7 @@ import { WishlistProvider } from "@/lib/wishlist-context"
 import Navbar from "@/components/Navbar"
 import Footer from "@/components/Footer"
 import CartSlideover from "@/components/CartSlideover"
+import PageTransition from "@/components/PageTransition"
 
 const libreBaskerville = Libre_Baskerville({
   weight: ["400", "700"],
@@ -36,7 +37,9 @@ export default function RootLayout({
         <CartProvider>
           <WishlistProvider>
             <Navbar />
-            <main className="flex-1 pt-20">{children}</main>
+            <main className="flex-1 pt-20">
+              <PageTransition>{children}</PageTransition>
+            </main>
             <Footer />
             <CartSlideover />
           </WishlistProvider>
